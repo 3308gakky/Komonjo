@@ -1,0 +1,944 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="古文書語句帳" />
+  <meta name="theme-color" content="#f5f0e6" />
+  <title>中世古文書 頻出語句帳</title>
+  <style>
+    :root {
+      --bg: #f5f0e6;
+      --paper: #fcfaf4;
+      --ink: #231f1a;
+      --ink-sub: #5c5346;
+      --line: #ded5c3;
+      --accent: #9b2c2c;
+      --accent-soft: #f6e4e4;
+      --gold: #8c6a2b;
+      --gold-soft: #f5edd9;
+      --green: #2c6e49;
+      --green-soft: #e3f2e8;
+      --shadow: 0 2px 10px rgba(35, 31, 26, 0.08);
+      --radius: 12px;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Noto Sans JP", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+      padding-bottom: calc(76px + env(safe-area-inset-bottom));
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(245, 240, 230, 0.95);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--line);
+      padding: calc(10px + env(safe-area-inset-top)) 14px 10px;
+    }
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      max-width: 760px;
+      margin: 0 auto;
+    }
+    h1 {
+      margin: 0;
+      font-family: "Hiragino Mincho ProN", "Yu Mincho", serif;
+      font-size: 1.15rem;
+      letter-spacing: 0.04em;
+    }
+    .progress-pill {
+      font-size: 0.78rem;
+      font-weight: 700;
+      background: var(--green-soft);
+      color: var(--green);
+      padding: 4px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .progress-bar-wrap {
+      max-width: 760px;
+      margin: 8px auto 0;
+      height: 5px;
+      background: var(--line);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .progress-bar {
+      height: 100%;
+      background: var(--green);
+      width: 0%;
+      transition: width 0.25s ease;
+    }
+    main {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 12px 14px 20px;
+    }
+    .controls {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 12px;
+      box-shadow: var(--shadow);
+      margin-bottom: 14px;
+    }
+    .search-input {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+      font-size: 0.95rem;
+      color: var(--ink);
+      margin-bottom: 10px;
+    }
+    .cat-tabs {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      scrollbar-width: none;
+    }
+    .cat-tabs::-webkit-scrollbar { display: none; }
+    .chip {
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--ink-sub);
+      border-radius: 999px;
+      padding: 6px 11px;
+      font-size: 0.8rem;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .chip.active {
+      background: var(--ink);
+      color: #fff;
+      border-color: var(--ink);
+    }
+    .toggles {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .toggle-btn {
+      border: 1px solid var(--line);
+      background: var(--bg);
+      color: var(--ink);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 0.78rem;
+      cursor: pointer;
+    }
+    .toggle-btn.on {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+    .count-info {
+      font-size: 0.78rem;
+      color: var(--ink-sub);
+      margin: 0 2px 10px;
+    }
+    .term-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .card {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 13px;
+      box-shadow: var(--shadow);
+      transition: opacity 0.2s;
+    }
+    .card.mastered {
+      border-left: 4px solid var(--green);
+      background: #f9fbf9;
+    }
+    .card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+    .kanji {
+      font-family: "Hiragino Mincho ProN", "Yu Mincho", serif;
+      font-size: 1.55rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      line-height: 1.25;
+    }
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 4px;
+    }
+    .badge {
+      font-size: 0.7rem;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+    .badge-cat { background: var(--gold-soft); color: var(--gold); }
+    .badge-pri { background: var(--accent-soft); color: var(--accent); }
+    .badge-custom { background: #e8eef5; color: #2b4c7e; }
+    .check-btn {
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--ink-sub);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .check-btn.done {
+      background: var(--green);
+      color: #fff;
+      border-color: var(--green);
+    }
+    .field {
+      margin-top: 6px;
+      font-size: 0.9rem;
+    }
+    .field-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--ink-sub);
+      display: inline-block;
+      margin-right: 6px;
+    }
+    .maskable {
+      display: inline;
+      padding: 2px 5px;
+      border-radius: 5px;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+    }
+    .maskable.masked {
+      background: var(--accent);
+      color: transparent;
+      user-select: none;
+    }
+    .usage {
+      margin-top: 8px;
+      padding-top: 7px;
+      border-top: 1px dashed var(--line);
+      font-size: 0.82rem;
+      color: var(--ink-sub);
+    }
+    .card-actions {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: 6px;
+    }
+    .del-btn {
+      border: none;
+      background: transparent;
+      color: #9b2c2c;
+      font-size: 0.75rem;
+      cursor: pointer;
+      padding: 4px 6px;
+    }
+
+    /* Flashcard Mode */
+    .fc-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+    .fc-meta {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.85rem;
+      color: var(--ink-sub);
+    }
+    .fc-scene {
+      width: 100%;
+      perspective: 1000px;
+    }
+    .fc-card {
+      width: 100%;
+      min-height: 290px;
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+      cursor: pointer;
+    }
+    .fc-card.flipped { transform: rotateY(180deg); }
+    .fc-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      box-shadow: var(--shadow);
+      padding: 22px 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+    }
+    .fc-back {
+      transform: rotateY(180deg);
+      justify-content: flex-start;
+      align-items: flex-start;
+      text-align: left;
+      overflow-y: auto;
+    }
+    .fc-kanji {
+      font-family: "Hiragino Mincho ProN", "Yu Mincho", serif;
+      font-size: 2.4rem;
+      font-weight: 700;
+      margin: 12px 0;
+    }
+    .fc-hint {
+      font-size: 0.8rem;
+      color: var(--ink-sub);
+      margin-top: 10px;
+    }
+    .fc-controls {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1fr 1.2fr 1fr;
+      gap: 8px;
+    }
+    .btn {
+      border: 1px solid var(--line);
+      background: var(--paper);
+      color: var(--ink);
+      border-radius: 10px;
+      padding: 11px 12px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-primary { background: var(--ink); color: #fff; border-color: var(--ink); }
+    .btn-green { background: var(--green); color: #fff; border-color: var(--green); }
+    .btn-danger { background: var(--accent-soft); color: var(--accent); border-color: #e4b8b8; }
+
+    /* Manage / Add View */
+    .panel {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 15px;
+      box-shadow: var(--shadow);
+      margin-bottom: 14px;
+    }
+    .panel h2 {
+      margin: 0 0 10px;
+      font-size: 1rem;
+      font-family: "Hiragino Mincho ProN", "Yu Mincho", serif;
+    }
+    .form-group { margin-bottom: 10px; }
+    .form-group label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--ink-sub);
+      margin-bottom: 4px;
+    }
+    .form-group input, .form-group select, .form-group textarea {
+      width: 100%;
+      padding: 9px 10px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      font-size: 0.92rem;
+      background: #fff;
+      color: var(--ink);
+      font-family: inherit;
+    }
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .btn-stack { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+
+    /* Bottom Nav */
+    .bottom-nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 30;
+      background: rgba(252, 250, 244, 0.97);
+      backdrop-filter: blur(8px);
+      border-top: 1px solid var(--line);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+    .nav-btn {
+      border: none;
+      background: transparent;
+      padding: 10px 4px 9px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--ink-sub);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+    .nav-btn.active { color: var(--accent); }
+    .nav-icon { font-size: 1.15rem; }
+    .hidden { display: none !important; }
+    .empty-msg {
+      text-align: center;
+      color: var(--ink-sub);
+      padding: 36px 14px;
+      background: var(--paper);
+      border-radius: var(--radius);
+      border: 1px dashed var(--line);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-top">
+      <h1>中世古文書 頻出語句帳</h1>
+      <div class="progress-pill" id="progressText">0 / 38 習得</div>
+    </div>
+    <div class="progress-bar-wrap">
+      <div class="progress-bar" id="progressBar"></div>
+    </div>
+  </header>
+
+  <main>
+    <!-- 共通フィルター（一覧・単語カードで共有） -->
+    <section class="controls" id="filterSection">
+      <input type="search" id="searchInput" class="search-input" placeholder="漢字・読み・意味で検索..." />
+      <div class="cat-tabs" id="catTabs"></div>
+      <div class="toggles">
+        <button class="toggle-btn" id="btnPriOnly">★ 最優先のみ</button>
+        <button class="toggle-btn" id="btnUnmastered">未習得のみ</button>
+        <button class="toggle-btn" id="btnHideReading">読みを隠す</button>
+        <button class="toggle-btn" id="btnHideMeaning">意味を隠す</button>
+      </div>
+    </section>
+
+    <!-- 一覧モード -->
+    <section id="viewList">
+      <div class="count-info" id="countInfo"></div>
+      <div class="term-list" id="termList"></div>
+    </section>
+
+    <!-- 単語カードモード -->
+    <section id="viewCard" class="hidden">
+      <div class="fc-wrap">
+        <div class="fc-meta">
+          <span id="fcCounter">0 / 0</span>
+          <button class="toggle-btn" id="btnShuffle">シャッフル</button>
+        </div>
+        <div class="fc-scene" id="fcScene"></div>
+        <div class="fc-controls" id="fcControls">
+          <button class="btn" id="btnPrev">← 前へ</button>
+          <button class="btn btn-green" id="btnFcMaster">習得にする</button>
+          <button class="btn btn-primary" id="btnNext">次へ →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 追加・管理モード -->
+    <section id="viewManage" class="hidden">
+      <div class="panel">
+        <h2>新しい語句を追加</h2>
+        <form id="addForm">
+          <div class="row-2">
+            <div class="form-group">
+              <label for="fKanji">表記（漢字・語句）*</label>
+              <input id="fKanji" required placeholder="例：充行" />
+            </div>
+            <div class="form-group">
+              <label for="fReading">読み*</label>
+              <input id="fReading" required placeholder="例：あておこなう" />
+            </div>
+          </div>
+          <div class="row-2">
+            <div class="form-group">
+              <label for="fCategory">カテゴリ</label>
+              <select id="fCategory">
+                <option value="書出・書止">書出・書止</option>
+                <option value="変体漢文パーツ">変体漢文パーツ</option>
+                <option value="敬意・書札礼">敬意・書札礼</option>
+                <option value="頻出キーワード" selected>頻出キーワード</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="fPriority">重要度</label>
+              <select id="fPriority">
+                <option value="最優先">最優先</option>
+                <option value="重要" selected>重要</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="fMeaning">意味・役割*</label>
+            <input id="fMeaning" required placeholder="例：所領や職を給付すること" />
+          </div>
+          <div class="form-group">
+            <label for="fUsage">用例・メモ</label>
+            <textarea id="fUsage" rows="2" placeholder="例：『中世文書の流れ』p.42の下文に登場"></textarea>
+          </div>
+          <button type="submit" class="btn btn-primary" style="width:100%;">語句帳に追加する</button>
+        </form>
+      </div>
+
+      <div class="panel">
+        <h2>データのバックアップ・リセット</h2>
+        <p style="font-size:0.82rem; color:var(--ink-sub); margin:0 0 10px;">
+          習得チェックや追加した語句はこの端末に自動保存されます。機種変更などの際はJSONで保存・復元できます。
+        </p>
+        <div class="btn-stack">
+          <button class="btn" id="btnExport">JSONを書き出す</button>
+          <button class="btn" id="btnImportTrigger">JSONから復元</button>
+          <input type="file" id="fileImport" accept=".json,application/json" class="hidden" />
+          <button class="btn btn-danger" id="btnResetProgress">習得チェックを全解除</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-tab="list">
+      <span class="nav-icon">📜</span>一覧・暗記
+    </button>
+    <button class="nav-btn" data-tab="card">
+      <span class="nav-icon">🗂️</span>単語カード
+    </button>
+    <button class="nav-btn" data-tab="manage">
+      <span class="nav-icon">＋</span>追加・管理
+    </button>
+  </nav>
+
+  <script>
+    const STORAGE_KEY = "komonjo_vocab_v1";
+    const CATEGORIES = ["すべて", "書出・書止", "変体漢文パーツ", "敬意・書札礼", "頻出キーワード"];
+
+    const DEFAULT_TERMS = [
+      { id: 1, kanji: "下", reading: "くだす", category: "書出・書止", priority: "最優先", meaning: "上位者から下位者へ命令を下す", usage: "下文（くだしぶみ）の書き出し。冒頭に1字だけ大きく書く" },
+      { id: 2, kanji: "如件", reading: "くだんのごとし", category: "書出・書止", priority: "最優先", meaning: "以上の通りである", usage: "下文・売券・譲状・起請文など公的文書・証文類の定番の結び" },
+      { id: 3, kanji: "執達如件", reading: "しったつくだんのごとし", category: "書出・書止", priority: "最優先", meaning: "主君の命を取り次ぎ伝えること以上の通り", usage: "奉書（御教書など）の結び。直前に「仍」が付くことが多い" },
+      { id: 4, kanji: "依仰執達如件", reading: "おおせによりてしったつくだんのごとし", category: "書出・書止", priority: "重要", meaning: "仰せによって取り次ぎ伝える", usage: "関東御教書・室町幕府御教書などの定型" },
+      { id: 5, kanji: "恐惶謹言", reading: "きょうこうきんげん", category: "書出・書止", priority: "重要", meaning: "恐れかしこまり、つつしんで申し上げます", usage: "書状で格上の相手に用いる最上級の結び" },
+      { id: 6, kanji: "恐々謹言", reading: "きょうきょうきんげん", category: "書出・書止", priority: "最優先", meaning: "恐れつつしんで申し上げます", usage: "書状で同輩〜やや目上に最もよく使われる結び" },
+      { id: 7, kanji: "謹言", reading: "きんげん", category: "書出・書止", priority: "重要", meaning: "つつしんで申し上げます", usage: "書状で同輩〜目下に用いる簡略な結び" },
+      { id: 8, kanji: "穴賢", reading: "あなかしこ", category: "書出・書止", priority: "重要", meaning: "くれぐれも（お気をつけください）", usage: "仮名文書・女房奉書・女性の書状などの結び" },
+      { id: 9, kanji: "仍", reading: "よって", category: "書出・書止", priority: "最優先", meaning: "それゆえに・よって", usage: "結びの直前に置く定番の接続語（仍状如件、仍執達如件など）" },
+      { id: 10, kanji: "為後日", reading: "ごじつのため", category: "書出・書止", priority: "重要", meaning: "後日の証拠とするため", usage: "売券・譲状・契状などの証文で「仍為後日証文之状如件」のように使う" },
+      { id: 11, kanji: "可", reading: "べし", category: "変体漢文パーツ", priority: "最優先", meaning: "義務・命令・推量（〜すべし）", usage: "動詞の前に置き返り読む。例：可致沙汰（沙汰いたすべし）" },
+      { id: 12, kanji: "被", reading: "らる・る", category: "変体漢文パーツ", priority: "最優先", meaning: "尊敬・受身（中世文書では尊敬が非常に多い）", usage: "例：被仰下（仰せ下され）、可被仰付（仰せ付けらるべし）" },
+      { id: 13, kanji: "令", reading: "しむ", category: "変体漢文パーツ", priority: "最優先", meaning: "使役・軽い尊敬", usage: "例：令知行（知行せしむ）、令申（申さしむ）" },
+      { id: 14, kanji: "候", reading: "そうろう", category: "変体漢文パーツ", priority: "最優先", meaning: "丁寧語（〜です・〜ます）", usage: "書状・奉書で極めて頻出。くずし字では縦線1本や「つ」状に省略されやすい" },
+      { id: 15, kanji: "之", reading: "の・これ", category: "変体漢文パーツ", priority: "最優先", meaning: "連体修飾「〜の」、目的語「これ」", usage: "語調を整えるためにも多用される。例：進覧之候" },
+      { id: 16, kanji: "者", reading: "てへれば・ば・は", category: "変体漢文パーツ", priority: "最優先", meaning: "引用を受け「〜とのことなので」、条件「〜ならば」、主題「〜は」", usage: "下文・奉書で前の命令を引用した直後の「てへれば」が最重要の区切り目" },
+      { id: 17, kanji: "於", reading: "おいて", category: "変体漢文パーツ", priority: "最優先", meaning: "〜において（場所・話題提示）", usage: "例：於信長毛頭無疎意候（信長においては毛頭疎意なく候）" },
+      { id: 18, kanji: "以", reading: "もって", category: "変体漢文パーツ", priority: "重要", meaning: "〜をもって（手段・理由）", usage: "例：以使者申入候（使者をもって申し入れ候）" },
+      { id: 19, kanji: "依", reading: "より・よりて", category: "変体漢文パーツ", priority: "最優先", meaning: "〜によって（原因・理由）", usage: "例：依仰（仰せによりて）、依無其謂（その謂れなきにより）" },
+      { id: 20, kanji: "雖", reading: "いえども", category: "変体漢文パーツ", priority: "重要", meaning: "〜であるけれども（逆接）", usage: "例：雖及度々（たびたびに及ぶといえども）" },
+      { id: 21, kanji: "且", reading: "かつは", category: "変体漢文パーツ", priority: "重要", meaning: "ひとつには・一方で", usage: "理由を並べる際や、文章を丁寧に整える語" },
+      { id: 22, kanji: "所", reading: "ところ", category: "変体漢文パーツ", priority: "重要", meaning: "〜するところの", usage: "連体修飾の受け皿。例：所領、治定之所" },
+      { id: 23, kanji: "也", reading: "なり", category: "変体漢文パーツ", priority: "重要", meaning: "〜である（断定）", usage: "文末や句末の断定" },
+      { id: 24, kanji: "進上", reading: "しんじょう", category: "敬意・書札礼", priority: "重要", meaning: "つつしんで差し上げます（上所）", usage: "格上の相手へ出す際、宛名の上に書く" },
+      { id: 25, kanji: "謹上", reading: "きんじょう", category: "敬意・書札礼", priority: "重要", meaning: "つつしんで申し上げます（上所）", usage: "同輩〜やや目上の相手へ出す際、宛名の上に書く" },
+      { id: 26, kanji: "殿", reading: "どの", category: "敬意・書札礼", priority: "最優先", meaning: "宛名への敬称", usage: "敬意が高いほど楷書に近く、低いほど草書で崩す傾向がある" },
+      { id: 27, kanji: "人々御中", reading: "ひとびとおんちゅう", category: "敬意・書札礼", priority: "重要", meaning: "お側の方々へ（脇付）", usage: "極めて格上の相手を直接名指しするのを避ける最上級の敬意" },
+      { id: 28, kanji: "進覧之候", reading: "しんらんしそうろう", category: "敬意・書札礼", priority: "重要", meaning: "お目にかけます（脇付）", usage: "宛名の左下に小さく添える丁寧な敬意表現" },
+      { id: 29, kanji: "御宿所", reading: "おんしゅくしょ", category: "敬意・書札礼", priority: "重要", meaning: "お住まいへ（脇付）", usage: "同輩〜やや目上の相手の居所宛てとする表現" },
+      { id: 30, kanji: "奉", reading: "うけたまわり・ほう", category: "敬意・書札礼", priority: "重要", meaning: "主君の命を奉じて書く", usage: "奉書で命令を取り次ぐ奉行人の名の下に添える" },
+      { id: 31, kanji: "沙汰", reading: "さた", category: "頻出キーワード", priority: "最優先", meaning: "処置・管理・裁決・支払い・命令", usage: "致沙汰（処理する・納める）、御沙汰（裁判・裁定）" },
+      { id: 32, kanji: "安堵", reading: "あんど", category: "頻出キーワード", priority: "最優先", meaning: "所領の領有権や地位を公的に承認・保障すること", usage: "現代語の「ホッとする」ではない" },
+      { id: 33, kanji: "知行", reading: "ちぎょう", category: "頻出キーワード", priority: "最優先", meaning: "所領を実質的に支配し、年貢などの収益を得ること", usage: "令知行（知行せしむ）、当知行（現在の実効支配）" },
+      { id: 34, kanji: "宛行", reading: "あておこなう", category: "頻出キーワード", priority: "重要", meaning: "上位者から下位者へ所領や職（しき）を給付すること", usage: "恩賞や補任の下文で頻出" },
+      { id: 35, kanji: "違乱", reading: "いらん", category: "頻出キーワード", priority: "最優先", meaning: "他人の所領や権利を不法に妨害・侵害すること", usage: "不可致違乱煩（違乱・煩いを起こしてはならない）" },
+      { id: 36, kanji: "子細", reading: "しさい", category: "頻出キーワード", priority: "重要", meaning: "事情・詳細、または「問題・異議」", usage: "無子細（異議なし・問題ない）" },
+      { id: 37, kanji: "簡要・肝要", reading: "かんよう", category: "頻出キーワード", priority: "重要", meaning: "最も大切である・重要である", usage: "〜事簡要候（〜することが肝要です）" },
+      { id: 38, kanji: "馳走", reading: "ちそう", category: "頻出キーワード", priority: "重要", meaning: "奔走して尽力すること・手配すること", usage: "現代の「ごちそう」の語源だが、中世文書では「尽力・奔走」の意味が基本" }
+    ];
+
+    let state = {
+      terms: [],
+      tab: "list",
+      category: "すべて",
+      search: "",
+      priOnly: false,
+      unmasteredOnly: false,
+      hideReading: false,
+      hideMeaning: false,
+      fcIndex: 0,
+      fcOrder: [],
+      fcFlipped: false
+    };
+
+    function loadData() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            state.terms = parsed;
+            return;
+          }
+        }
+      } catch (e) {}
+      state.terms = DEFAULT_TERMS.map(t => ({ ...t, mastered: false, custom: false }));
+    }
+
+    function saveData() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state.terms));
+      } catch (e) {}
+    }
+
+    function esc(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function getFilteredTerms() {
+      const q = state.search.trim().toLowerCase();
+      return state.terms.filter(t => {
+        if (state.category !== "すべて" && t.category !== state.category) return false;
+        if (state.priOnly && t.priority !== "最優先") return false;
+        if (state.unmasteredOnly && t.mastered) return false;
+        if (q) {
+          const hay = (t.kanji + " " + t.reading + " " + t.meaning + " " + (t.usage || "")).toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+    }
+
+    function updateProgress() {
+      const total = state.terms.length;
+      const done = state.terms.filter(t => t.mastered).length;
+      document.getElementById("progressText").textContent = `${done} / ${total} 習得`;
+      document.getElementById("progressBar").style.width = total ? `${Math.round((done / total) * 100)}%` : "0%";
+    }
+
+    function renderCatTabs() {
+      const wrap = document.getElementById("catTabs");
+      wrap.innerHTML = CATEGORIES.map(c =>
+        `<button class="chip ${state.category === c ? "active" : ""}" data-cat="${esc(c)}">${esc(c)}</button>`
+      ).join("");
+    }
+
+    function renderList() {
+      const list = getFilteredTerms();
+      document.getElementById("countInfo").textContent = `${list.length}語を表示中（全${state.terms.length}語）`;
+      const container = document.getElementById("termList");
+      if (!list.length) {
+        container.innerHTML = `<div class="empty-msg">条件に合う語句がありません。<br>絞り込みを解除してみてください。</div>`;
+        return;
+      }
+      container.innerHTML = list.map(t => `
+        <article class="card ${t.mastered ? "mastered" : ""}">
+          <div class="card-head">
+            <div>
+              <div class="kanji">${esc(t.kanji)}</div>
+              <div class="badges">
+                <span class="badge badge-cat">${esc(t.category)}</span>
+                ${t.priority === "最優先" ? `<span class="badge badge-pri">★ 最優先</span>` : ""}
+                ${t.custom ? `<span class="badge badge-custom">追加語句</span>` : ""}
+              </div>
+            </div>
+            <button class="check-btn ${t.mastered ? "done" : ""}" data-toggle-id="${t.id}">
+              ${t.mastered ? "✓ 習得済" : "未習得"}
+            </button>
+          </div>
+          <div class="field">
+            <span class="field-label">読み</span>
+            <span class="maskable ${state.hideReading ? "masked" : ""}" data-mask>${esc(t.reading)}</span>
+          </div>
+          <div class="field">
+            <span class="field-label">意味</span>
+            <span class="maskable ${state.hideMeaning ? "masked" : ""}" data-mask>${esc(t.meaning)}</span>
+          </div>
+          ${t.usage ? `<div class="usage">${esc(t.usage)}</div>` : ""}
+          ${t.custom ? `<div class="card-actions"><button class="del-btn" data-del-id="${t.id}">この語句を削除</button></div>` : ""}
+        </article>
+      `).join("");
+    }
+
+    function syncFcDeck(resetIndex = false) {
+      const filteredIds = getFilteredTerms().map(t => t.id);
+      const validExisting = state.fcOrder.filter(id => filteredIds.includes(id));
+      const missing = filteredIds.filter(id => !validExisting.includes(id));
+      state.fcOrder = [...validExisting, ...missing];
+      if (resetIndex || state.fcIndex >= state.fcOrder.length) {
+        state.fcIndex = 0;
+        state.fcFlipped = false;
+      }
+    }
+
+    function renderCard() {
+      syncFcDeck(false);
+      const scene = document.getElementById("fcScene");
+      const controls = document.getElementById("fcControls");
+      const counter = document.getElementById("fcCounter");
+
+      if (!state.fcOrder.length) {
+        counter.textContent = "0 / 0";
+        scene.innerHTML = `<div class="empty-msg">出題できる語句がありません。<br>上の絞り込み条件を変更してください。</div>`;
+        controls.classList.add("hidden");
+        return;
+      }
+      controls.classList.remove("hidden");
+      const term = state.terms.find(t => t.id === state.fcOrder[state.fcIndex]);
+      counter.textContent = `${state.fcIndex + 1} / ${state.fcOrder.length}`;
+      scene.innerHTML = `
+        <div class="fc-card ${state.fcFlipped ? "flipped" : ""}" id="fcCardInner">
+          <div class="fc-face">
+            <div class="badges" style="justify-content:center;">
+              <span class="badge badge-cat">${esc(term.category)}</span>
+              ${term.priority === "最優先" ? `<span class="badge badge-pri">★ 最優先</span>` : ""}
+            </div>
+            <div class="fc-kanji">${esc(term.kanji)}</div>
+            <div class="fc-hint">タップして読み・意味を確認</div>
+          </div>
+          <div class="fc-face fc-back">
+            <div class="kanji" style="font-size:1.4rem; margin-bottom:10px;">${esc(term.kanji)}</div>
+            <div class="field"><span class="field-label">読み</span><strong>${esc(term.reading)}</strong></div>
+            <div class="field"><span class="field-label">意味</span>${esc(term.meaning)}</div>
+            ${term.usage ? `<div class="usage" style="width:100%;">${esc(term.usage)}</div>` : ""}
+          </div>
+        </div>
+      `;
+      const btnM = document.getElementById("btnFcMaster");
+      btnM.textContent = term.mastered ? "✓ 習得済（解除）" : "習得にする";
+      btnM.className = term.mastered ? "btn" : "btn btn-green";
+    }
+
+    function renderAll() {
+      updateProgress();
+      renderCatTabs();
+      document.getElementById("btnPriOnly").classList.toggle("on", state.priOnly);
+      document.getElementById("btnUnmastered").classList.toggle("on", state.unmasteredOnly);
+      document.getElementById("btnHideReading").classList.toggle("on", state.hideReading);
+      document.getElementById("btnHideMeaning").classList.toggle("on", state.hideMeaning);
+
+      const isManage = state.tab === "manage";
+      document.getElementById("filterSection").classList.toggle("hidden", isManage);
+      document.getElementById("viewList").classList.toggle("hidden", state.tab !== "list");
+      document.getElementById("viewCard").classList.toggle("hidden", state.tab !== "card");
+      document.getElementById("viewManage").classList.toggle("hidden", !isManage);
+
+      document.getElementById("btnHideReading").classList.toggle("hidden", state.tab !== "list");
+      document.getElementById("btnHideMeaning").classList.toggle("hidden", state.tab !== "list");
+
+      document.querySelectorAll(".nav-btn").forEach(b => {
+        b.classList.toggle("active", b.dataset.tab === state.tab);
+      });
+
+      if (state.tab === "list") renderList();
+      if (state.tab === "card") renderCard();
+    }
+
+    // Events
+    document.getElementById("searchInput").addEventListener("input", e => {
+      state.search = e.target.value;
+      state.fcIndex = 0;
+      state.fcFlipped = false;
+      renderAll();
+    });
+
+    document.getElementById("catTabs").addEventListener("click", e => {
+      const btn = e.target.closest("[data-cat]");
+      if (!btn) return;
+      state.category = btn.dataset.cat;
+      state.fcIndex = 0;
+      state.fcFlipped = false;
+      renderAll();
+    });
+
+    document.getElementById("btnPriOnly").addEventListener("click", () => {
+      state.priOnly = !state.priOnly;
+      state.fcIndex = 0;
+      renderAll();
+    });
+    document.getElementById("btnUnmastered").addEventListener("click", () => {
+      state.unmasteredOnly = !state.unmasteredOnly;
+      state.fcIndex = 0;
+      renderAll();
+    });
+    document.getElementById("btnHideReading").addEventListener("click", () => {
+      state.hideReading = !state.hideReading;
+      renderAll();
+    });
+    document.getElementById("btnHideMeaning").addEventListener("click", () => {
+      state.hideMeaning = !state.hideMeaning;
+      renderAll();
+    });
+
+    document.getElementById("termList").addEventListener("click", e => {
+      const maskEl = e.target.closest("[data-mask]");
+      if (maskEl) {
+        maskEl.classList.toggle("masked");
+        return;
+      }
+      const toggleBtn = e.target.closest("[data-toggle-id]");
+      if (toggleBtn) {
+        const id = Number(toggleBtn.dataset.toggleId);
+        const item = state.terms.find(t => t.id === id);
+        if (item) {
+          item.mastered = !item.mastered;
+          saveData();
+          renderAll();
+        }
+        return;
+      }
+      const delBtn = e.target.closest("[data-del-id]");
+      if (delBtn) {
+        const id = Number(delBtn.dataset.delId);
+        if (confirm("この追加語句を削除しますか？")) {
+          state.terms = state.terms.filter(t => t.id !== id);
+          saveData();
+          renderAll();
+        }
+      }
+    });
+
+    document.getElementById("fcScene").addEventListener("click", () => {
+      if (!state.fcOrder.length) return;
+      state.fcFlipped = !state.fcFlipped;
+      const el = document.getElementById("fcCardInner");
+      if (el) el.classList.toggle("flipped", state.fcFlipped);
+    });
+
+    document.getElementById("btnPrev").addEventListener("click", () => {
+      if (!state.fcOrder.length) return;
+      state.fcIndex = (state.fcIndex - 1 + state.fcOrder.length) % state.fcOrder.length;
+      state.fcFlipped = false;
+      renderCard();
+    });
+
+    document.getElementById("btnNext").addEventListener("click", () => {
+      if (!state.fcOrder.length) return;
+      state.fcIndex = (state.fcIndex + 1) % state.fcOrder.length;
+      state.fcFlipped = false;
+      renderCard();
+    });
+
+    document.getElementById("btnFcMaster").addEventListener("click", () => {
+      if (!state.fcOrder.length) return;
+      const term = state.terms.find(t => t.id === state.fcOrder[state.fcIndex]);
+      if (!term) return;
+      term.mastered = !term.mastered;
+      saveData();
+      if (state.unmasteredOnly && term.mastered) {
+        state.fcFlipped = false;
+      }
+      renderAll();
+    });
+
+    document.getElementById("btnShuffle").addEventListener("click", () => {
+      syncFcDeck(false);
+      for (let i = state.fcOrder.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [state.fcOrder[i], state.fcOrder[j]] = [state.fcOrder[j], state.fcOrder[i]];
+      }
+      state.fcIndex = 0;
+      state.fcFlipped = false;
+      renderCard();
+    });
+
+    document.querySelectorAll(".nav-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.tab = btn.dataset.tab;
+        renderAll();
+      });
+    });
+
+    document.getElementById("addForm").addEventListener("submit", e => {
+      e.preventDefault();
+      const kanji = document.getElementById("fKanji").value.trim();
+      const reading = document.getElementById("fReading").value.trim();
+      const meaning = document.getElementById("fMeaning").value.trim();
+      if (!kanji || !reading || !meaning) return;
+      const newTerm = {
+        id: Date.now(),
+        kanji,
+        reading,
+        category: document.getElementById("fCategory").value,
+        priority: document.getElementById("fPriority").value,
+        meaning,
+        usage: document.getElementById("fUsage").value.trim(),
+        mastered: false,
+        custom: true
+      };
+      state.terms.unshift(newTerm);
+      saveData();
+      e.target.reset();
+      alert(`「${kanji}」を語句帳に追加しました！`);
+      state.tab = "list";
+      renderAll();
+    });
+
+    document.getElementById("btnExport").addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify(state.terms, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "komonjo_vocab_backup.json";
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    document.getElementById("btnImportTrigger").addEventListener("click", () => {
+      document.getElementById("fileImport").click();
+    });
+
+    document.getElementById("fileImport").addEventListener("change", e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const imported = JSON.parse(reader.result);
+          if (!Array.isArray(imported)) throw new Error();
+          state.terms = imported;
+          saveData();
+          alert("バックアップを復元しました。");
+          renderAll();
+        } catch {
+          alert("ファイルの形式が正しくありません。");
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = "";
+    });
+
+    document.getElementById("btnResetProgress").addEventListener("click", () => {
+      if (!confirm("すべての習得チェックを未習得に戻しますか？（追加した語句は消えません）")) return;
+      state.terms.forEach(t => { t.mastered = false; });
+      saveData();
+      renderAll();
+    });
+
+    loadData();
+    renderAll();
+  </script>
+</body>
+</html>
